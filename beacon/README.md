@@ -5,9 +5,12 @@ Instrumentation. Source history is preserved to support reviewed upstream merges
 future Beacon changes. The initial baseline is upstream `v1.0.0`; its immutable commit and tag
 object are recorded in [UPSTREAM.md](UPSTREAM.md).
 
-The default development branch is `main`. There is no official Beacon release, and neither
-the upstream version nor upstream build output establishes Beacon support or acceptance.
-The initial import changes documentation and automation only; instrumentation source is unchanged.
+The default development branch is `main`. Beacon OBI `0.1.0` distributes a Linux amd64
+standalone binary; its [installation guide](INSTALLATION.md) and
+[release record](https://github.com/beacon-observability/beacon-obi/releases/tag/v0.1.0)
+define accepted scope. Upstream versions and build output do not establish additional Beacon
+support. Instrumentation source remains at the imported baseline; Beacon adds version output,
+build packaging, provenance, and an executable acceptance procedure.
 
 ## Source and Build Entry Points
 
@@ -38,12 +41,13 @@ Generated files must not be edited manually; consult [AGENTS.md](../AGENTS.md).
 
 ## Automation and Product Scope
 
-Inherited GitHub Actions workflows are removed and Actions is disabled during initialization.
+Inherited GitHub Actions workflows are removed and Actions remains disabled.
 Their original definitions remain in the upstream baseline history. Add only reviewed CI that
 serves a specific Beacon validation need. Publishing requires Beacon-owned destinations and
 credentials; upstream release workflows are not Beacon release entry points.
 
-Module paths and the `obi` command retain upstream identities. There are no Beacon-specific
-runtime enhancements yet. Define packaging, versions, platform coverage, coexistence with
-language agents, receiver compatibility, and rollback before a release. See
-[release prerequisites](RELEASING.md).
+Module paths and the `obi` command retain upstream identities. Beacon's version is maintained
+in [VERSION](VERSION), independently from the upstream baseline and telemetry schema version.
+The release is built locally from the Beacon source plus the checksum-pinned, signature-verified
+upstream generated BPF/Java inputs. See [release maintenance](RELEASING.md) for exact commands,
+inventory scope, validation, packaging, and publication.

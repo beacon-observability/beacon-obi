@@ -103,7 +103,12 @@ func main() {
 	lvl.Set(slog.LevelInfo)
 
 	configPath := flag.String("config", "", "path to the configuration file")
+	printVersion := flag.Bool("version", false, "print the Beacon OBI version and exit")
 	flag.Parse()
+	if *printVersion {
+		fmt.Printf("Beacon OBI %s (revision %s)\n", buildinfo.Version, buildinfo.Revision)
+		return
+	}
 
 	if cfg := os.Getenv("OTEL_EBPF_CONFIG_PATH"); cfg != "" {
 		configPath = &cfg
