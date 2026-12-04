@@ -2,7 +2,7 @@
 
 Beacon OBI is an independent downstream of
 [OpenTelemetry eBPF Instrumentation](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation),
-maintained as part of [Beacon](https://github.com/beacon-observability/beacon).
+maintained as part of [Beacon](https://github.com/beacon-observability). See [Beacon Docs](https://beacon-observability.github.io/docs/) for user guides.
 It preserves the complete upstream source and history, based on upstream `v1.0.0`,
 without a GitHub fork relationship.
 
