@@ -83,7 +83,6 @@ Download the public archive again, verify its checksum and version, and repeat t
 procedure on the public executable. Keep upstream tags and published Beacon tags immutable.
 For any correction, issue a new Beacon version rather than overwriting a published asset.
 
-After release, update the [Beacon project index](https://github.com/beacon-observability/beacon/blob/main/docs/languages.md)
-and submit bilingual installation and scope changes to the
+After release, submit bilingual installation and scope changes to the
 [Beacon documentation](https://github.com/beacon-observability/docs) through a PR. No unified
 Beacon product version or cross-language release gate is introduced.
