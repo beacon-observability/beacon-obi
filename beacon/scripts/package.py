@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
-"""Package the built Linux amd64 binary with provenance, notices and an inventory."""
+"""Package a built Linux binary with provenance, notices and an inventory."""
 
 import argparse
 from datetime import datetime, timezone
@@ -25,16 +25,22 @@ def main():
     parser.add_argument("build", type=Path)
     parser.add_argument("java_sbom", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--source-dir", type=Path, default=Path(__file__).resolve().parents[2])
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[2]
+    root = args.source_dir.resolve()
     version = (root / "beacon/VERSION").read_text().strip()
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     binary = args.build / "obi"
     assert subprocess.check_output([str(binary.resolve()), "--version"], text=True).strip() == f"Beacon OBI {version} (revision {revision})"
     assert sha256(args.java_sbom) == "b13257aeeda77cbb690f49e57a6efd8da948d59a72209ce01b3f9dba59a886de"
     args.output.mkdir(parents=True, exist_ok=True)
-    stem = f"beacon-obi-{version}-linux-amd64"
-    info = (args.build / "go-build-info.txt").read_text()
+    info = subprocess.check_output(["go", "version", "-m", str(binary)], text=True)
+    settings = dict(line.strip().removeprefix("build\t").split("=", 1)
+                    for line in info.splitlines() if line.strip().startswith("build\t") and "=" in line)
+    arch = settings.get("GOARCH")
+    if settings.get("GOOS") != "linux" or arch not in ("amd64", "arm64"):
+        raise SystemExit("Expected a Linux amd64 or arm64 binary")
+    stem = f"beacon-obi-{version}-linux-{arch}"
     info = "obi:" + info.split(":", 1)[1]
     components = []
     for line in info.splitlines():
@@ -61,7 +67,7 @@ def main():
     provenance = {"product": "Beacon OBI", "version": version, "source_repository": "https://github.com/beacon-observability/beacon-obi",
                   "source_commit": revision, "upstream_tag": "v1.0.0", "upstream_commit": "d23be0d6b709c7e7047067c7e32c2500deee51dd",
                   "generated_input_sha256": "142eee2e632511e5cac4a8234e051ec54b42a8914084001ea60db5f7e2e5ca0b",
-                  "binary_sha256": sha256(binary), "go_build_info": info,
+                  "binary_sha256": sha256(binary), "go_build_info": info, "architecture": arch,
                   "embedded_java_jar_sha256": sha256(root / "pkg/internal/java/embedded/obi-java-agent.jar"),
                   "signature": "Local build provenance; no GitHub build attestation or Beacon artifact signature is claimed."}
     (args.output / "BUILD-INFO.json").write_text(json.dumps(provenance, indent=2) + "\n")
@@ -72,7 +78,7 @@ def main():
         (staging / "NOTICES").mkdir()
         for name in ["bpf", "java"]:
             shutil.copytree(root / "NOTICES" / name, staging / "NOTICES" / name)
-        shutil.copytree(root / "NOTICES/amd64", staging / "NOTICES", dirs_exist_ok=True)
+        shutil.copytree(root / "NOTICES" / arch, staging / "NOTICES", dirs_exist_ok=True)
         epoch = int(subprocess.check_output(["git", "show", "-s", "--format=%ct", "HEAD"], cwd=root, text=True))
 
         def normalize(member):
