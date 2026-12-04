@@ -43,6 +43,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--image", help="Run the candidate image's own entrypoint")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     traces, metrics = [], []
@@ -75,14 +76,16 @@ def main():
     log = (args.output / "obi.log").open("w")
     command = [
         "docker", "run", "--rm", "--name", container, "--privileged", "--pid=host", "--network=host",
-        "-v", f"{args.binary.resolve()}:/opt/obi:ro",
         "-e", f"OTEL_EBPF_OPEN_PORT={port}", "-e", f"OTEL_SERVICE_NAME={SERVICE}",
         "-e", f"OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:{receiver.server_port}",
         "-e", "OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf",
         "-e", "OTEL_METRIC_EXPORT_INTERVAL=1000", "-e", "OTEL_BSP_SCHEDULE_DELAY=1000",
         "-e", "OTEL_EBPF_ENFORCE_SYS_CAPS=true", "-e", "OTEL_EBPF_JAVAAGENT_ENABLED=false",
-        IMAGE, "/opt/obi",
     ]
+    if args.image:
+        command.append(args.image)
+    else:
+        command.extend(["-v", f"{args.binary.resolve()}:/opt/obi:ro", IMAGE, "/opt/obi"])
     agent = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
     try:
         for _ in range(45):

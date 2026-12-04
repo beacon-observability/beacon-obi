@@ -41,8 +41,7 @@ Generated files must not be edited manually; consult [AGENTS.md](../AGENTS.md).
 
 ## Automation and Product Scope
 
-Inherited GitHub Actions workflows are removed and Actions remains disabled.
-Their original definitions remain in the upstream baseline history. Add only reviewed CI that
+Inherited GitHub Actions workflows remain in the upstream baseline history. Add only reviewed CI that
 serves a specific Beacon validation need. Publishing requires Beacon-owned destinations and
 credentials; upstream release workflows are not Beacon release entry points.
 
@@ -51,3 +50,6 @@ in [VERSION](VERSION), independently from the upstream baseline and telemetry sc
 The release is built locally from the Beacon source plus the checksum-pinned, signature-verified
 upstream generated BPF/Java inputs. See [release maintenance](RELEASING.md) for exact commands,
 inventory scope, validation, packaging, and publication.
+
+The [Beacon image workflow](docker/obi/README.md) distributes the executable for
+Linux amd64 and arm64 under a single container tag.

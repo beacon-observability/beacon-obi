@@ -1,8 +1,9 @@
 # Beacon OBI Release Process
 
 Beacon versions are maintained in [VERSION](VERSION). Version `0.1.0` is a locally built Linux
-amd64 standalone distribution based on upstream OBI `v1.0.0`. It does not publish a Collector
-receiver module, container image, or upstream-branded Go package. The command remains `obi`.
+amd64 standalone distribution based on upstream OBI `v1.0.0`. The existing GitHub Release
+contains the standalone distribution. The [image workflow](docker/obi/README.md) handles
+container distribution separately. The command remains `obi`.
 The upstream telemetry schema remains `1.0.0`; Beacon packaging versions do not rename it.
 
 ## Build Inputs
@@ -65,8 +66,8 @@ python3 beacon/scripts/package.py /path/to/build \
   /path/to/upstream/obi-java-agent-v1.0.0.cyclonedx.json /path/to/release
 ```
 
-Packaging checks the binary version and revision, preserves licenses and notices, and emits
-the Linux amd64 archive, local `BUILD-INFO.json`, and CycloneDX 1.6 inventory. The inventory
+Packaging checks the Linux binary version, architecture and revision, preserves licenses and notices,
+and emits a platform-specific archive, local `BUILD-INFO.json`, and CycloneDX 1.6 inventory. The inventory
 covers linked Go modules and the upstream embedded Java component inventory. BPF source and
 license notices are packaged separately; the inventory is not a vulnerability assessment.
 These locally built assets have no Beacon signature or GitHub build-provenance attestation.
